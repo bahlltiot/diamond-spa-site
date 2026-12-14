@@ -1,0 +1,125 @@
+const ADMIN_LOGIN = 'admin';
+const ADMIN_PASSWORD_HASH = '72ee05f14fdd6cf1fc7826bb94256fb916267febe09ababfe38d47aaab152bf2';
+
+const AUTH_KEY = 'diamond_admin_auth';
+const BOOKINGS_KEY = 'diamond_bookings';
+const MANAGERS_KEY = 'diamond_managers';
+const LOGIN_GUARD_KEY = 'diamond_login_guard';
+
+export type BookingStatus = 'new' | 'confirmed' | 'done' | 'cancelled';
+export type UserRole = 'admin' | 'manager';
+
+export interface BookingRecord {
+  id: string;
+  createdAt: string;
+  direction: string;
+  service: string;
+  specialist: string;
+  date: string;
+  time: string;
+  name: string;
+  phone: string;
+  status: BookingStatus;
+  note?: string;
+}
+
+export interface ManagerAccount {
+  id: string;
+  name: string;
+  login: string;
+  password: string;
+  active: boolean;
+  createdAt: string;
+}
+
+export interface AuthState {
+  role: UserRole;
+  login: string;
+  name: string;
+}
+
+function uid(): string { return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`; }
+function read<T>(key: string, fallback: T): T {
+  if (typeof window === 'undefined') return fallback;
+  try { const raw = window.localStorage.getItem(key); return raw ? (JSON.parse(raw) as T) : fallback; } catch { return fallback; }
+}
+function write<T>(key: string, value: T): void { window.localStorage.setItem(key, JSON.stringify(value)); }
+
+async function sha256(value: string): Promise<string> {
+  const data = new TextEncoder().encode(value);
+  const hash = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(hash)).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+type LoginGuard = { fails: number; until: number };
+function getGuard(): LoginGuard { return read<LoginGuard>(LOGIN_GUARD_KEY, { fails: 0, until: 0 }); }
+function setGuard(value: LoginGuard) { write(LOGIN_GUARD_KEY, value); }
+
+export function getLoginBlockRemainingMs(): number {
+  const g = getGuard();
+  return Math.max(0, g.until - Date.now());
+}
+
+function registerFail() {
+  const g = getGuard();
+  const fails = g.fails + 1;
+  const until = fails >= 5 ? Date.now() + 5 * 60 * 1000 : 0;
+  setGuard({ fails: fails >= 5 ? 0 : fails, until });
+}
+
+function clearGuard() { setGuard({ fails: 0, until: 0 }); }
+
+export function getAuth(): AuthState | null { return read<AuthState | null>(AUTH_KEY, null); }
+export function isAdmin(): boolean { return getAuth()?.role === 'admin'; }
+export function isManager(): boolean { return getAuth()?.role === 'manager'; }
+export function logout(): void { window.localStorage.removeItem(AUTH_KEY); }
+
+export async function login(login: string, password: string): Promise<AuthState | null> {
+  if (getLoginBlockRemainingMs() > 0) return null;
+  const l = login.trim();
+  const passHash = await sha256(password);
+  if (l === ADMIN_LOGIN && passHash === ADMIN_PASSWORD_HASH) {
+    const auth: AuthState = { role: 'admin', login: l, name: 'Администратор' };
+    write(AUTH_KEY, auth);
+    clearGuard();
+    return auth;
+  }
+  const manager = getManagers().find((m) => m.active && m.login === l && m.password === password);
+  if (manager) {
+    const auth: AuthState = { role: 'manager', login: manager.login, name: manager.name };
+    write(AUTH_KEY, auth);
+    clearGuard();
+    return auth;
+  }
+  registerFail();
+  return null;
+}
+
+export function getBookings(): BookingRecord[] {
+  return read<BookingRecord[]>(BOOKINGS_KEY, []).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+export function saveBooking(input: Omit<BookingRecord, 'id' | 'createdAt' | 'status'>): BookingRecord {
+  const record: BookingRecord = { ...input, id: uid(), createdAt: new Date().toISOString(), status: 'new' };
+  write(BOOKINGS_KEY, [record, ...getBookings()]);
+  return record;
+}
+export function updateBookingStatus(id: string, status: BookingStatus): void {
+  write(BOOKINGS_KEY, getBookings().map((item) => (item.id === id ? { ...item, status } : item)));
+}
+export function deleteBooking(id: string): void { write(BOOKINGS_KEY, getBookings().filter((item) => item.id !== id)); }
+
+export function getManagers(): ManagerAccount[] {
+  return read<ManagerAccount[]>(MANAGERS_KEY, []).sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+}
+export function saveManager(input: Omit<ManagerAccount, 'id' | 'createdAt'> & { id?: string }): ManagerAccount {
+  const all = getManagers();
+  if (input.id) {
+    const updated = { ...(all.find((m) => m.id === input.id) as ManagerAccount), ...input, id: input.id };
+    write(MANAGERS_KEY, all.map((m) => (m.id === input.id ? updated : m)));
+    return updated;
+  }
+  const record: ManagerAccount = { id: uid(), createdAt: new Date().toISOString(), ...input };
+  write(MANAGERS_KEY, [...all, record]);
+  return record;
+}
+export function deleteManager(id: string): void { write(MANAGERS_KEY, getManagers().filter((m) => m.id !== id)); }
