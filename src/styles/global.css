@@ -15,7 +15,7 @@
   --radius: 2px;
   --serif: 'Cormorant Garamond', 'Times New Roman', serif;
   --sans: 'Manrope', system-ui, -apple-system, sans-serif;
-  --container: min(1360px, calc(100vw - 96px));
+  --container: min(1360px, calc(100% - 96px));
   --transition: 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -356,7 +356,7 @@ textarea:focus-visible,
 }
 
 .header-inner {
-  width: min(1520px, calc(100vw - 64px));
+  width: min(1520px, calc(100% - 64px));
   margin: 0 auto;
   min-height: 88px;
   display: grid;
@@ -649,7 +649,7 @@ textarea:focus-visible,
 .hero__inner {
   position: relative;
   z-index: 3;
-  width: min(1520px, calc(100vw - 96px));
+  width: min(1520px, calc(100% - 96px));
   margin: 0 auto;
   padding: 150px 0 72px;
   min-height: 100svh;
@@ -1414,7 +1414,7 @@ textarea:focus-visible,
 }
 
 .contact-cta__content {
-  padding: 96px 7vw 96px max(48px, calc((100vw - 1320px) / 2));
+  padding: 96px 7vw 96px max(48px, calc((100% - 1320px) / 2));
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -2409,7 +2409,7 @@ textarea:focus-visible,
 }
 
 @media (max-width: 1120px) {
-  :root { --container: min(1320px, calc(100vw - 56px)); }
+  :root { --container: min(1320px, calc(100% - 56px)); }
   .main-nav, .header-phone { display: none; }
   .menu-toggle { display: inline-flex; }
   .header-inner { grid-template-columns: 1fr auto; }
@@ -2463,14 +2463,14 @@ textarea:focus-visible,
 }
 
 @media (max-width: 680px) {
-  :root { --container: min(1320px, calc(100vw - 40px)); }
-  .header-inner { min-height: 78px; width: min(1520px, calc(100vw - 40px)); }
+  :root { --container: min(1320px, calc(100% - 40px)); }
+  .header-inner { min-height: 78px; width: min(1520px, calc(100% - 40px)); }
   .brand-mark { width: 30px; height: 30px; }
   .brand-name { font-size: 24px; }
   .brand-sub { font-size: 8px; }
   .header-cta { display: none; }
   .hero { min-height: 92svh; }
-  .hero__inner { width: min(1520px, calc(100vw - 40px)); padding: 118px 0 44px; gap: 24px; }
+  .hero__inner { width: min(1520px, calc(100% - 40px)); padding: 118px 0 44px; gap: 24px; }
   .hero__title { font-size: clamp(2.8rem, 14vw, 4.6rem); line-height: 0.92; }
   .hero__lead { font-size: 15px; line-height: 1.85; max-width: none; }
   .hero__scene { width: 100%; right: -8%; top: 2%; bottom: auto; height: 58svh; opacity: 0.72; }
