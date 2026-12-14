@@ -99,7 +99,7 @@ export function Directions() {
             <Link key={service.slug} to={service.path} className="direction-card" data-reveal>
               <div className="direction-card__media">
                 <span className="direction-card__index">0{index + 1}</span>
-                <img src={service.image} alt={service.imageAlt} loading="lazy" decoding="async" />
+                <img src={service.image} alt={service.imageAlt} loading="eager" decoding="async" />
               </div>
               <div className="direction-card__body">
                 <div>
@@ -138,7 +138,7 @@ export function ProgramsPreview() {
           {FEATURED.map((item) => (
             <Link key={item.name} to={`/services/${item.slug}`} className="program-item" data-reveal>
               <div className="program-item__media">
-                <img src={item.image} alt={item.name} loading="lazy" decoding="async" />
+                <img src={item.image} alt={item.name} loading="eager" decoding="async" />
               </div>
               <div>
                 <span className="program-item__eyebrow">{item.eyebrow}</span>
@@ -162,7 +162,7 @@ export function ThermalShowcase() {
     <section className="thermal">
       <div className="thermal__grid">
         <div className="thermal__media" data-image-reveal>
-          <img src={IMAGES.thermal} alt="Термальный SPA-комплекс DIAMOND" loading="lazy" decoding="async" />
+          <img src={IMAGES.thermal} alt="Термальный SPA-комплекс DIAMOND" loading="eager" decoding="async" />
         </div>
         <div className="thermal__content">
           <SectionHeading
@@ -271,7 +271,7 @@ export function ReviewsPreview() {
         <div className="reviews-list">
           {REVIEWS.slice(0, 3).map((review) => (
             <article key={review.author} className="review-card" data-reveal>
-              <img className="review-card__avatar" src={review.avatar} alt={review.author} loading="lazy" decoding="async" />
+              <img className="review-card__avatar" src={review.avatar} alt={review.author} loading="eager" decoding="async" />
               <div>
                 <h3 className="review-card__name">{review.author}</h3>
                 <p className="review-card__text">{review.text}</p>
@@ -358,7 +358,7 @@ export function ContactCta() {
             <iframe
               title="DIAMOND SPA на карте 2ГИС"
               src="https://widgets.2gis.com/widget?type=firmsonmap&options=%7B%22pos%22%3A%7B%22lat%22%3A54.984623%2C%22lon%22%3A73.388348%2C%22zoom%22%3A16%7D%2C%22opt%22%3A%7B%22city%22%3A%22omsk%22%7D%2C%22org%22%3A%22282004257989541%22%7D"
-              loading="lazy"
+              loading="eager"
               referrerPolicy="no-referrer-when-downgrade"
             />
           </div>

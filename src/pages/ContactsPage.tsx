@@ -77,7 +77,7 @@ export function ContactsPage() {
               <iframe
                 title="DIAMOND SPA на карте 2ГИС"
                 src="https://widgets.2gis.com/widget?type=firmsonmap&options=%7B%22pos%22%3A%7B%22lat%22%3A54.984623%2C%22lon%22%3A73.388348%2C%22zoom%22%3A16%7D%2C%22opt%22%3A%7B%22city%22%3A%22omsk%22%7D%2C%22org%22%3A%22282004257989541%22%7D"
-                loading="lazy"
+                loading="eager"
                 referrerPolicy="no-referrer-when-downgrade"
               />
             </div>

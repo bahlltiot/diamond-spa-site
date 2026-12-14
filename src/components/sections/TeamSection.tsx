@@ -24,7 +24,7 @@ export function TeamSection() {
               <article className="team-card" key={member.id} data-reveal>
                 <div className="team-card__media">
                   {member.photo ? (
-                    <img src={member.photo} alt={member.name} loading="lazy" decoding="async" />
+                    <img src={member.photo} alt={member.name} loading="eager" decoding="async" />
                   ) : (
                     <div className="team-card__placeholder" aria-hidden="true">
                       <span>{member.name ? member.name.charAt(0).toUpperCase() : 'D'}</span>

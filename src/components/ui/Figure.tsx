@@ -14,7 +14,7 @@ export function Figure({ src, alt, ratio = 'wide', caption, className = '', eage
         <img
           src={src}
           alt={alt}
-          loading={eager ? 'eager' : 'lazy'}
+          loading={eager ? 'eager' : 'eager'}
           decoding="async"
           fetchPriority={eager ? 'high' : 'auto'}
         />

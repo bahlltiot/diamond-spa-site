@@ -158,7 +158,7 @@ export function ServicePage() {
               {related.map((item) => (
                 <Link key={item.slug} to={item.path} className="related-card" data-reveal>
                   <div className="related-card__media">
-                    <img src={item.image} alt={item.imageAlt} loading="lazy" decoding="async" />
+                    <img src={item.image} alt={item.imageAlt} loading="eager" decoding="async" />
                   </div>
                   <div className="related-card__body">
                     <div>

@@ -41,7 +41,7 @@ export function GalleryPage() {
             {gallery.map((item, index) => (
               <figure key={`${item.src}-${index}`} className="gallery-card" data-reveal>
                 <div className="figure__frame" data-image-reveal>
-                  <img src={item.src} alt={item.alt || item.category || 'Фото DIAMOND'} loading="lazy" decoding="async" />
+                  <img src={item.src} alt={item.alt || item.category || 'Фото DIAMOND'} loading="eager" decoding="async" />
                 </div>
                 <figcaption className="gallery-card__meta">
                   <span className="gallery-card__name">{item.category || 'Фото'}</span>

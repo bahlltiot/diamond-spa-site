@@ -50,7 +50,7 @@ export function ReviewsPage() {
           <div className="reviews-list">
             {REVIEWS.map((review) => (
               <article key={review.author} className="review-card" data-reveal>
-                <img className="review-card__avatar" src={review.avatar} alt={review.author} loading="lazy" decoding="async" />
+                <img className="review-card__avatar" src={review.avatar} alt={review.author} loading="eager" decoding="async" />
                 <div>
                   <h3 className="review-card__name">{review.author}</h3>
                   <p className="review-card__text">{review.text}</p>
