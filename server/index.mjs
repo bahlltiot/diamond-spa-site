@@ -127,8 +127,11 @@ const server = http.createServer(async (req, res) => {
       if (!isValidPhone(phone)) return json(req, res, 400, { error: 'Введите корректный телефон.' });
       if (!isValidDate(date)) return json(req, res, 400, { error: 'Некорректная дата.' });
       if (!isValidTime(time)) return json(req, res, 400, { error: 'Некорректное время.' });
+      const authUser = getAuth(req);
+      const isAuthedUser = authUser && (authUser.role === 'admin' || authUser.role === 'manager');
+      const status = isAuthedUser && ['new','confirmed','done','cancelled'].includes(String(body.status||'')) ? String(body.status) : 'new';
       try {
-        const record = await createBooking({ name, phone, date, time, specialist, direction, service, status: 'new' });
+        const record = await createBooking({ name, phone, date, time, specialist, direction, service, status });
         return json(req, res, 201, record);
       } catch (err) {
         if (err && err.code === 'SLOT_TAKEN') return json(req, res, 409, { error: err.message });

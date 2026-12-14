@@ -1,3 +1,5 @@
+import { apiFetch, hasApi, setApiToken } from './api';
+
 const ADMIN_LOGIN = 'admin';
 const ADMIN_PASSWORD_HASH = '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9';
 
@@ -72,11 +74,26 @@ function clearGuard() { setGuard({ fails: 0, until: 0 }); }
 export function getAuth(): AuthState | null { return read<AuthState | null>(AUTH_KEY, null); }
 export function isAdmin(): boolean { return getAuth()?.role === 'admin'; }
 export function isManager(): boolean { return getAuth()?.role === 'manager'; }
-export function logout(): void { window.localStorage.removeItem(AUTH_KEY); }
+export function logout(): void { window.localStorage.removeItem(AUTH_KEY); setApiToken(null); }
 
 export async function login(login: string, password: string): Promise<AuthState | null> {
   if (getLoginBlockRemainingMs() > 0) return null;
   const l = login.trim();
+  if (hasApi) {
+    try {
+      const res = await apiFetch<{ token: string; role: UserRole; name: string; login: string }>('/api/login', {
+        method: 'POST',
+        body: JSON.stringify({ login: l, password }),
+      });
+      const auth: AuthState = { role: res.role, login: res.login, name: res.name };
+      setApiToken(res.token);
+      write(AUTH_KEY, auth);
+      clearGuard();
+      return auth;
+    } catch {
+      // fall back to local auth
+    }
+  }
   const passHash = await sha256(password);
   if (l === ADMIN_LOGIN && passHash === ADMIN_PASSWORD_HASH) {
     const auth: AuthState = { role: 'admin', login: l, name: 'Администратор' };
@@ -98,6 +115,20 @@ export async function login(login: string, password: string): Promise<AuthState 
 export function getBookings(): BookingRecord[] {
   return read<BookingRecord[]>(BOOKINGS_KEY, []).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
+
+export async function fetchBookings(): Promise<BookingRecord[]> {
+  if (hasApi) {
+    try {
+      const items = await apiFetch<BookingRecord[]>('/api/bookings');
+      write(BOOKINGS_KEY, items); // cache
+      return [...items].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    } catch {
+      return getBookings();
+    }
+  }
+  return getBookings();
+}
+
 export function isSlotTaken(date: string, time: string, specialist: string, ignoreId?: string): boolean {
   const wanted = (specialist || 'Любой специалист').trim();
   return getBookings().some((b) => {
@@ -118,10 +149,33 @@ export function saveBooking(input: Omit<BookingRecord, 'id' | 'createdAt' | 'sta
   write(BOOKINGS_KEY, [record, ...getBookings()]);
   return record;
 }
+
+export async function createBookingRemote(input: Omit<BookingRecord, 'id' | 'createdAt' | 'status'> & { status?: BookingStatus }): Promise<BookingRecord> {
+  if (hasApi) {
+    return await apiFetch<BookingRecord>('/api/bookings', { method: 'POST', body: JSON.stringify(input) });
+  }
+  return saveBooking(input);
+}
+
 export function updateBookingStatus(id: string, status: BookingStatus): void {
   write(BOOKINGS_KEY, getBookings().map((item) => (item.id === id ? { ...item, status } : item)));
 }
+export async function updateBookingStatusRemote(id: string, status: BookingStatus): Promise<void> {
+  if (hasApi) {
+    await apiFetch(`/api/bookings/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ status }) });
+    return;
+  }
+  updateBookingStatus(id, status);
+}
+
 export function deleteBooking(id: string): void { write(BOOKINGS_KEY, getBookings().filter((item) => item.id !== id)); }
+export async function deleteBookingRemote(id: string): Promise<void> {
+  if (hasApi) {
+    await apiFetch(`/api/bookings/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    return;
+  }
+  deleteBooking(id);
+}
 
 export function getManagers(): ManagerAccount[] {
   return read<ManagerAccount[]>(MANAGERS_KEY, []).sort((a, b) => a.name.localeCompare(b.name, 'ru'));

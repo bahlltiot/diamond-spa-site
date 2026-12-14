@@ -1,18 +1,18 @@
 import { useEffect, useState } from 'react';
 import { useSeo } from '../hooks/useSeo';
 import {
-  deleteBooking,
+  deleteBookingRemote,
   deleteManager,
+  fetchBookings,
   getAuth,
-  getBookings,
   getLoginBlockRemainingMs,
   getManagers,
   isSlotTaken,
   login,
   logout,
-  saveBooking,
+  createBookingRemote,
   saveManager,
-  updateBookingStatus,
+  updateBookingStatusRemote,
   type AuthState,
   type BookingRecord,
   type BookingStatus,
@@ -61,8 +61,8 @@ export function AdminPage() {
   const [newBooking, setNewBooking] = useState({ name: '', phone: '', direction: '', service: '', specialist: 'Любой специалист', date: '', time: '', status: 'new' as BookingStatus });
   const [bookingError, setBookingError] = useState('');
 
-  const refresh = () => {
-    setBookings(getBookings());
+  const refresh = async () => {
+    setBookings(await fetchBookings());
     setManagers(getManagers());
     setServices(getServices());
     setCertificates(getCertificates());
@@ -72,7 +72,7 @@ export function AdminPage() {
     setTeam(getTeam());
   };
 
-  useEffect(() => { if (auth) refresh(); }, [auth]);
+  useEffect(() => { if (auth) { void refresh(); } }, [auth]);
 
   const onLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -139,7 +139,7 @@ export function AdminPage() {
         {tab === 'bookings' && (
           <div className="admin-card">
             <div className="admin-card__head"><h2>Заявки</h2><span className="admin-badge">{bookings.length}</span></div>
-            <form className="admin-staff-form" style={{ marginBottom: 24 }} onSubmit={(e) => {
+            <form className="admin-staff-form" style={{ marginBottom: 24 }} onSubmit={async (e) => {
               e.preventDefault();
               setBookingError('');
               if (!newBooking.name.trim() || !newBooking.phone.trim() || !newBooking.date || !newBooking.time) {
@@ -151,9 +151,9 @@ export function AdminPage() {
                 return;
               }
               try {
-                saveBooking({ ...newBooking, name: newBooking.name.trim(), phone: newBooking.phone.trim(), service: newBooking.service.trim(), direction: newBooking.direction.trim() });
+                await createBookingRemote({ ...newBooking, name: newBooking.name.trim(), phone: newBooking.phone.trim(), service: newBooking.service.trim(), direction: newBooking.direction.trim() });
                 setNewBooking({ name: '', phone: '', direction: '', service: '', specialist: 'Любой специалист', date: '', time: '', status: 'new' });
-                refresh();
+                await refresh();
               } catch (err) {
                 setBookingError(err instanceof Error ? err.message : 'Не удалось сохранить запись.');
               }
@@ -191,10 +191,10 @@ export function AdminPage() {
                       <p className="admin-muted">Специалист: {b.specialist}</p>
                     </div>
                     <div className="admin-item__actions">
-                      <select value={b.status} onChange={(e) => { updateBookingStatus(b.id, e.target.value as BookingStatus); refresh(); }}>
+                      <select value={b.status} onChange={async (e) => { await updateBookingStatusRemote(b.id, e.target.value as BookingStatus); await refresh(); }}>
                         {Object.entries(STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                       </select>
-                      <button className="text-link" onClick={() => { deleteBooking(b.id); refresh(); }}>Удалить</button>
+                      <button className="text-link" onClick={async () => { await deleteBookingRemote(b.id); await refresh(); }}>Удалить</button>
                     </div>
                   </article>
                 ))}
