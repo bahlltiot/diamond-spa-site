@@ -12,6 +12,13 @@ const SELECTOR = [
   '.related-card__media',
   '.certificate-card__media',
   '.atmosphere__media',
+  '.review-card',
+  '.promo-card',
+  '.advantage',
+  '.certificates__price',
+  '.program-item__price',
+  '.contact-detail',
+  '.fact',
 ].join(',');
 
 export function usePhotoTilt(): void {
