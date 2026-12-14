@@ -6,8 +6,8 @@
   --chocolate: #221E1A;
   --chocolate-soft: #4B443C;
   --ink: #171512;
-  --muted: #7C756D;
-  --gold: #A98F5F;
+  --muted: #5F5852;
+  --gold: #8F7048;
   --gold-pale: #D9CBB3;
   --line: rgba(34, 30, 26, 0.12);
   --line-light: rgba(248, 245, 240, 0.16);
@@ -1644,7 +1644,7 @@ textarea:focus-visible,
   letter-spacing: -0.03em;
   text-wrap: balance;
 }
-.page-hero__title em { font-style: italic; color: var(--muted); }
+.page-hero__title em { font-style: italic; color: #7A6654; }
 .page-hero--dark .page-hero__title em { color: var(--gold-pale); }
 .page-hero__lead {
   margin-top: 30px;

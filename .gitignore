@@ -5,3 +5,10 @@ dist
 
 diamond-spa-netlify.zip
 *.zip
+
+server/data/
+.env
+.env.*
+*.sqlite
+*.db
+
