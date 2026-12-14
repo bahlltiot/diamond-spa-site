@@ -6,21 +6,17 @@ import { useReducedMotion } from './useReducedMotion';
 
 gsap.registerPlugin(ScrollTrigger);
 
-/**
- * One frame-loop owner: GSAP's ticker drives Lenis (seconds → milliseconds),
- * Lenis scroll events drive ScrollTrigger. No second RAF loop is started.
- */
 export function useSmoothScroll(): void {
   const reduced = useReducedMotion();
 
   useEffect(() => {
-    if (reduced) return;
+    const isTouch = window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+    if (reduced || isTouch) return;
 
     const lenis = new Lenis({
       autoRaf: false,
-      duration: 1.1,
+      duration: 1.05,
       smoothWheel: true,
-      touchMultiplier: 1.4,
       wheelMultiplier: 1,
     });
 
@@ -30,13 +26,18 @@ export function useSmoothScroll(): void {
     gsap.ticker.add(update);
     gsap.ticker.lagSmoothing(0);
 
-    const refresh = () => ScrollTrigger.refresh();
-    window.addEventListener('load', refresh);
-    window.addEventListener('resize', refresh);
+    let lastWidth = window.innerWidth;
+    const onResize = () => {
+      const width = window.innerWidth;
+      if (Math.abs(width - lastWidth) < 8) return;
+      lastWidth = width;
+      ScrollTrigger.refresh();
+    };
+
+    window.addEventListener('resize', onResize);
 
     return () => {
-      window.removeEventListener('load', refresh);
-      window.removeEventListener('resize', refresh);
+      window.removeEventListener('resize', onResize);
       gsap.ticker.remove(update);
       unsubscribe();
       lenis.destroy();
