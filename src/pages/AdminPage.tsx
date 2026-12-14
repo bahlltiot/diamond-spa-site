@@ -7,8 +7,10 @@ import {
   getBookings,
   getLoginBlockRemainingMs,
   getManagers,
+  isSlotTaken,
   login,
   logout,
+  saveBooking,
   saveManager,
   updateBookingStatus,
   type AuthState,
@@ -56,6 +58,8 @@ export function AdminPage() {
   const [editingManagerId, setEditingManagerId] = useState<string | null>(null);
   const [newGallery, setNewGallery] = useState({ src: '', alt: '', category: '' });
   const [newPromo, setNewPromo] = useState<Promotion>({ title: '', text: '', label: '' });
+  const [newBooking, setNewBooking] = useState({ name: '', phone: '', direction: '', service: '', specialist: 'Любой специалист', date: '', time: '', status: 'new' as BookingStatus });
+  const [bookingError, setBookingError] = useState('');
 
   const refresh = () => {
     setBookings(getBookings());
@@ -135,6 +139,48 @@ export function AdminPage() {
         {tab === 'bookings' && (
           <div className="admin-card">
             <div className="admin-card__head"><h2>Заявки</h2><span className="admin-badge">{bookings.length}</span></div>
+            <form className="admin-staff-form" style={{ marginBottom: 24 }} onSubmit={(e) => {
+              e.preventDefault();
+              setBookingError('');
+              if (!newBooking.name.trim() || !newBooking.phone.trim() || !newBooking.date || !newBooking.time) {
+                setBookingError('Заполните имя, телефон, дату и время.');
+                return;
+              }
+              if (isSlotTaken(newBooking.date, newBooking.time, newBooking.specialist)) {
+                setBookingError('Это время уже занято для выбранного специалиста.');
+                return;
+              }
+              try {
+                saveBooking({ ...newBooking, name: newBooking.name.trim(), phone: newBooking.phone.trim(), service: newBooking.service.trim(), direction: newBooking.direction.trim() });
+                setNewBooking({ name: '', phone: '', direction: '', service: '', specialist: 'Любой специалист', date: '', time: '', status: 'new' });
+                refresh();
+              } catch (err) {
+                setBookingError(err instanceof Error ? err.message : 'Не удалось сохранить запись.');
+              }
+            }}>
+              <p className="booking-hint" style={{ marginBottom: 14 }}>Добавить запись вручную (администратор/менеджер).</p>
+              <div className="admin-form-grid">
+                <label className="admin-field"><span>Имя клиента</span><input value={newBooking.name} onChange={(e) => setNewBooking({ ...newBooking, name: e.target.value })} placeholder="Имя" /></label>
+                <label className="admin-field"><span>Телефон</span><input value={newBooking.phone} onChange={(e) => setNewBooking({ ...newBooking, phone: e.target.value })} placeholder="+7 ..." /></label>
+                <label className="admin-field"><span>Направление</span><input value={newBooking.direction} onChange={(e) => setNewBooking({ ...newBooking, direction: e.target.value })} placeholder="Например: Массаж" /></label>
+                <label className="admin-field"><span>Услуга</span><input value={newBooking.service} onChange={(e) => setNewBooking({ ...newBooking, service: e.target.value })} placeholder="Например: Классический массаж" /></label>
+                <label className="admin-field"><span>Мастер / специалист</span>
+                  <select value={newBooking.specialist} onChange={(e) => setNewBooking({ ...newBooking, specialist: e.target.value })}>
+                    <option value="Любой специалист">Любой специалист</option>
+                    {getTeam().map((m) => m.name).filter((n) => n && n !== 'Имя уточняется').map((name) => <option key={name} value={name}>{name}</option>)}
+                  </select>
+                </label>
+                <label className="admin-field"><span>Статус</span>
+                  <select value={newBooking.status} onChange={(e) => setNewBooking({ ...newBooking, status: e.target.value as BookingStatus })}>
+                    {Object.entries(STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                  </select>
+                </label>
+                <label className="admin-field"><span>Дата</span><input type="date" value={newBooking.date} onChange={(e) => setNewBooking({ ...newBooking, date: e.target.value })} /></label>
+                <label className="admin-field"><span>Время</span><input type="time" value={newBooking.time} onChange={(e) => setNewBooking({ ...newBooking, time: e.target.value })} /></label>
+              </div>
+              {bookingError && <p className="booking-error" role="alert" style={{ marginTop: 10 }}>{bookingError}</p>}
+              <button className="button button--solid" type="submit" style={{ marginTop: 14 }}>Добавить запись</button>
+            </form>
             {bookings.length === 0 ? <p className="booking-hint">Заявок пока нет.</p> : (
               <div className="admin-list">
                 {bookings.map((b) => (

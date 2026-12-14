@@ -2221,6 +2221,14 @@ textarea:focus-visible,
   color: var(--milk);
 }
 
+.booking-time.is-taken,
+.booking-time:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+  text-decoration: line-through;
+  text-decoration-color: rgba(34,30,26,0.35);
+}
+
 .booking-summary {
   padding: 28px 0 0;
 }

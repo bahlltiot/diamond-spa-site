@@ -98,8 +98,23 @@ export async function login(login: string, password: string): Promise<AuthState 
 export function getBookings(): BookingRecord[] {
   return read<BookingRecord[]>(BOOKINGS_KEY, []).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
-export function saveBooking(input: Omit<BookingRecord, 'id' | 'createdAt' | 'status'>): BookingRecord {
-  const record: BookingRecord = { ...input, id: uid(), createdAt: new Date().toISOString(), status: 'new' };
+export function isSlotTaken(date: string, time: string, specialist: string, ignoreId?: string): boolean {
+  const wanted = (specialist || 'Любой специалист').trim();
+  return getBookings().some((b) => {
+    if (ignoreId && b.id === ignoreId) return false;
+    if (b.status === 'cancelled') return false;
+    if (b.date !== date || b.time !== time) return false;
+    const booked = (b.specialist || 'Любой специалист').trim();
+    if (wanted === 'Любой специалист' || booked === 'Любой специалист') return true;
+    return booked.toLowerCase() === wanted.toLowerCase();
+  });
+}
+
+export function saveBooking(input: Omit<BookingRecord, 'id' | 'createdAt' | 'status'> & { status?: BookingStatus }): BookingRecord {
+  if (isSlotTaken(input.date, input.time, input.specialist)) {
+    throw new Error('Это время уже занято. Выберите другое время или специалиста.');
+  }
+  const record: BookingRecord = { ...input, status: input.status ?? 'new', id: uid(), createdAt: new Date().toISOString() };
   write(BOOKINGS_KEY, [record, ...getBookings()]);
   return record;
 }

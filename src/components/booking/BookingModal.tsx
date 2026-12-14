@@ -10,9 +10,10 @@ import {
   X,
 } from 'lucide-react';
 import { SERVICES, SERVICES_LIST } from '../../data/services';
-import { getServices } from '../../lib/contentStore';
+import { getServices, getTeam } from '../../lib/contentStore';
 import { SITE } from '../../data/site';
 import { submitBooking, type BookingPayload, type SubmitStatus } from '../../lib/booking';
+import { isSlotTaken } from '../../lib/adminStore';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 
 const STEPS = [
@@ -82,6 +83,12 @@ export function BookingModal({ open, onClose, prefill }: Props) {
   }, [open]);
 
   const services = getServices();
+  const specialists = useMemo(() => {
+    const names = getTeam()
+      .map((m) => m.name.trim())
+      .filter((name) => name && name !== 'Имя уточняется');
+    return ['Любой специалист', ...Array.from(new Set(names))];
+  }, [open]);
   const suggestions = useMemo(() => {
     const service = services.find((s) => s.slug === form.direction) ?? SERVICES[form.direction];
     if (!service) return [];
@@ -158,7 +165,9 @@ export function BookingModal({ open, onClose, prefill }: Props) {
         return '';
       }
       case 4:
-        return form.time ? '' : 'Выберите время.';
+        if (!form.time) return 'Выберите время.';
+        if (form.date && isSlotTaken(form.date, form.time, form.specialist)) return 'Это время уже занято. Выберите другое время или специалиста.';
+        return '';
       case 5:
         return form.name.trim().length >= 2 ? '' : 'Укажите Ваше имя.';
       case 6:
@@ -169,6 +178,11 @@ export function BookingModal({ open, onClose, prefill }: Props) {
   };
 
   const submit = async () => {
+    if (form.date && form.time && isSlotTaken(form.date, form.time, form.specialist)) {
+      setError('Это время уже занято. Выберите другое время или специалиста.');
+      setStatus('idle');
+      return;
+    }
     setStatus('submitting');
     try {
       await submitBooking(form);
@@ -266,12 +280,19 @@ export function BookingModal({ open, onClose, prefill }: Props) {
                 <div className="booking-field-group">
                   <p className="booking-question">Кого из специалистов Вы хотите видеть?</p>
                   <div className="booking-options booking-options--compact">
-                    <button type="button" className="booking-option is-active" onClick={() => update({ specialist: 'Любой специалист' })}>
-                      <UserRound size={17} aria-hidden="true" /> Любой специалист
-                    </button>
+                    {specialists.map((name) => (
+                      <button
+                        key={name}
+                        type="button"
+                        className={`booking-option${form.specialist === name ? ' is-active' : ''}`}
+                        onClick={() => update({ specialist: name })}
+                      >
+                        <UserRound size={17} aria-hidden="true" /> {name}
+                      </button>
+                    ))}
                   </div>
                   <p className="booking-note">
-                    Имя специалиста можно уточнить у администратора при подтверждении записи.
+                    Можно выбрать конкретного мастера или оставить «Любой специалист».
                   </p>
                 </div>
               )}
@@ -303,18 +324,24 @@ export function BookingModal({ open, onClose, prefill }: Props) {
                 <div className="booking-field-group">
                   <p className="booking-question"><Clock3 size={18} aria-hidden="true" /> Удобное время</p>
                   <div className="booking-times">
-                    {TIMES.map((time) => (
-                      <button
-                        key={time}
-                        type="button"
-                        className={`booking-time${form.time === time ? ' is-active' : ''}`}
-                        onClick={() => update({ time })}
-                      >
-                        {time}
-                      </button>
-                    ))}
+                    {TIMES.map((time) => {
+                      const taken = form.date ? isSlotTaken(form.date, time, form.specialist) : false;
+                      return (
+                        <button
+                          key={time}
+                          type="button"
+                          className={`booking-time${form.time === time ? ' is-active' : ''}${taken ? ' is-taken' : ''}`}
+                          onClick={() => !taken && update({ time })}
+                          disabled={taken}
+                          aria-disabled={taken}
+                          title={taken ? 'Это время уже занято' : undefined}
+                        >
+                          {time}
+                        </button>
+                      );
+                    })}
                   </div>
-                  <p className="booking-hint">Термальный комплекс с 09:00 до 21:30, запись к специалистам с 10:00 до 20:00.</p>
+                  <p className="booking-hint">Занятое время недоступно для выбора. Термальный комплекс с 09:00 до 21:30, запись к специалистам с 10:00 до 20:00.</p>
                 </div>
               )}
 
