@@ -33,11 +33,20 @@ async function initSqlite() {
   `);
 }
 
+function normalizeDbUrl(url) {
+  let u = String(url || '').trim();
+  if (u.includes('.pooler.supabase.com:5432')) {
+    u = u.replace('.pooler.supabase.com:5432', '.pooler.supabase.com:6543');
+    if (!u.includes('pgbouncer=')) u += (u.includes('?') ? '&' : '?') + 'pgbouncer=true';
+  }
+  return u;
+}
+
 async function initPostgres() {
   const pg = await import('pg');
   const Pool = pg.default?.Pool || pg.Pool;
   pgPool = new Pool({
-    connectionString: DATABASE_URL,
+    connectionString: normalizeDbUrl(DATABASE_URL),
     ssl: process.env.PGSSLMODE === 'disable' ? false : { rejectUnauthorized: false },
   });
   await pgPool.query(`
