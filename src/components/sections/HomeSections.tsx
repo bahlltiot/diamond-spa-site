@@ -23,7 +23,7 @@ const DIRECTIONS = [
 const FEATURED = [
   { slug: 'programs', eyebrow: 'Для неё', name: 'Новое дыхание', text: 'Аромаванна, скраб и массаж тела с глубоким проработкой спины.', price: '9 850 ₽', duration: '3 часа', image: SERVICES.programs.image },
   { slug: 'programs-couple', eyebrow: 'Для двоих', name: 'Цветущий оазис', text: 'Аква-комплекс, ритуал ухода и расслабляющий массаж двумя специалистами.', price: '18 500 ₽', duration: '3 ч 30 мин', image: SERVICES['programs-couple'].image },
-  { slug: 'programs', eyebrow: 'Восточный ритуал', name: 'Бархатная кожа', text: 'Хаммам, пенный массаж и увлажнение кожи на мраморном столе.', price: '4 450 ₽', duration: '1 ч 30 мин', image: SERVICES.programs.secondImage ?? SERVICES.programs.image },
+  { slug: 'programs', eyebrow: 'Восточный ритуал', name: 'Бархатная кожа', text: 'Хаммам, пенный массаж и увлажнение кожи на мраморном столе.', price: '4 450 ₽', duration: '1 ч 30 мин', image: SERVICES.programs.image },
 ];
 
 const ICONS = [Gem, BadgeCheck, Sparkles, Heart, Waves, MapPin];
