@@ -4,9 +4,11 @@ import { BrowserRouter } from 'react-router-dom';
 import { App } from './App';
 import './styles/global.css';
 
+const basename = window.location.pathname.startsWith('/diamond-spa-site') ? '/diamond-spa-site' : '/';
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter>
+    <BrowserRouter basename={basename}>
       <App />
     </BrowserRouter>
   </StrictMode>,
