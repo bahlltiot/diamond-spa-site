@@ -1,5 +1,5 @@
 const ADMIN_LOGIN = 'admin';
-const ADMIN_PASSWORD_HASH = '72ee05f14fdd6cf1fc7826bb94256fb916267febe09ababfe38d47aaab152bf2';
+const ADMIN_PASSWORD_HASH = '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9';
 
 const AUTH_KEY = 'diamond_admin_auth';
 const BOOKINGS_KEY = 'diamond_bookings';
