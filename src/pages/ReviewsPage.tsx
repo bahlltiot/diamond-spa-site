@@ -32,8 +32,8 @@ export function ReviewsPage() {
           </div>
           <div className="page-hero__media" data-reveal>
             <div className="service-note" style={{ marginTop: 0, maxWidth: 420 }}>
-              <strong style={{ display: 'block', fontFamily: 'var(--serif)', fontSize: 34, fontWeight: 400, marginBottom: 12 }}>5 из 5</strong>
               «Чувствовала себя легко и непринуждённо. Всё было на высшем уровне». — Наталья
+              <strong style={{ display: 'block', fontFamily: 'var(--serif)', fontSize: 34, fontWeight: 400, marginBottom: 12 }}>5 из 5</strong>
             </div>
           </div>
         </div>

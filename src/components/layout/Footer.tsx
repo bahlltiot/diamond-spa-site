@@ -69,9 +69,9 @@ export function Footer() {
               <h3>Контакты</h3>
               <ul>
                 <li><a href={SITE.phoneHref}>{SITE.phoneFull}</a></li>
+                <li>{SITE.address}</li>
                 <li><a href="tel:+79293013800">{SITE.phoneMobile}</a></li>
                 <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
-                <li>{SITE.address}</li>
                 <li><a href={SITE.map2gis} target="_blank" rel="noopener noreferrer">Открыть в 2ГИС</a></li>
                 <li>Термальный комплекс: {SITE.hoursThermal}</li>
                 <li>Запись к специалистам: {SITE.hoursSpecialists}</li>

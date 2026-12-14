@@ -56,9 +56,6 @@ export function BoutiquePage() {
 
       <section className="section">
         <div className="container service-layout">
-          <aside className="service-aside">
-            <Figure src={IMAGES.atmosphereTall} alt="Тёплая атмосфера интерьера" ratio="portrait" />
-          </aside>
           <div className="service-content">
             <SectionHeading eyebrow="Ассортимент" title={<>Ароматы и <em>формы</em></>} compact />
             <div className="service-content__text" data-reveal>
@@ -84,6 +81,9 @@ export function BoutiquePage() {
               </div>
             </div>
           </div>
+          <aside className="service-aside">
+            <Figure src={IMAGES.atmosphereTall} alt="Тёплая атмосфера интерьера" ratio="portrait" />
+          </aside>
         </div>
       </section>
     </div>

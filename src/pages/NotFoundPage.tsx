@@ -15,8 +15,8 @@ export function NotFoundPage() {
         <h1 className="page-hero__title" style={{ marginTop: 22 }}>Страница не найдена</h1>
         <p className="page-hero__lead">Возможно, ссылка устарела. Вернитесь на главную или выберите нужное направление.</p>
         <div className="page-hero__actions">
-          <Button to="/">На главную</Button>
           <Button to="/contacts" variant="ghost">Контакты</Button>
+          <Button to="/">На главную</Button>
         </div>
       </div>
     </section>

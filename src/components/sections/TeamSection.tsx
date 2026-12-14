@@ -32,8 +32,8 @@ export function TeamSection() {
                   )}
                 </div>
                 <div className="team-card__body">
-                  <p className="team-card__role">{member.role || 'Специалист'}</p>
                   <h3 className="team-card__name">{member.name || 'Имя уточняется'}</h3>
+                  <p className="team-card__role">{member.role || 'Специалист'}</p>
                   {member.description && <p className="team-card__text">{member.description}</p>}
                 </div>
               </article>

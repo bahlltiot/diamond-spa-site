@@ -29,7 +29,7 @@ export function Button({
   ariaLabel,
 }: Props) {
   const { open } = useBooking();
-  const classes = `button button--${variant} ${className}`.trim();
+  const classes = ['button', `button--${variant}`, className].filter(Boolean).join(' ');
 
   if (booking) {
     return (

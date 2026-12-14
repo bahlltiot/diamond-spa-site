@@ -43,8 +43,8 @@ export function ServicePage() {
             <h1 className="page-hero__title">{service.title}</h1>
             <p className="page-hero__lead">{service.lead}</p>
             <div className="page-hero__actions">
-              <Button booking={{ direction: service.slug, service: service.shortTitle }}>{service.cta}</Button>
               <Button to="/contacts" variant={darkHero ? 'light' : 'ghost'}>Контакты</Button>
+              <Button booking={{ direction: service.slug, service: service.shortTitle }}>{service.cta}</Button>
             </div>
           </div>
           <div className="page-hero__media">
@@ -61,15 +61,6 @@ export function ServicePage() {
       <section className="section">
         <div className="container">
           <div className={`service-layout${service.variant === 'split' ? ' service-layout--reverse' : ''}`}>
-            <aside className="service-aside">
-              <Figure
-                src={service.secondImage ?? service.image}
-                alt={service.secondImageAlt ?? service.imageAlt}
-                ratio={service.variant === 'editorial' ? 'wide' : 'portrait'}
-              />
-              {service.note && <p className="service-note" data-reveal>{service.note}</p>}
-            </aside>
-
             <div className="service-content">
               <SectionHeading
                 eyebrow="О направлении"
@@ -138,6 +129,14 @@ export function ServicePage() {
                 <Button booking={{ direction: service.slug, service: service.shortTitle }}>{service.cta}</Button>
               </div>
             </div>
+            <aside className="service-aside">
+              <Figure
+                src={service.secondImage ?? service.image}
+                alt={service.secondImageAlt ?? service.imageAlt}
+                ratio={service.variant === 'editorial' ? 'wide' : 'portrait'}
+              />
+              {service.note && <p className="service-note" data-reveal>{service.note}</p>}
+            </aside>
           </div>
         </div>
       </section>

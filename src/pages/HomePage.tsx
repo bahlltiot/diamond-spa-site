@@ -31,8 +31,8 @@ export function HomePage() {
       <Hero />
       <AboutPreview />
       <Directions />
-      <ProgramsPreview />
       <ThermalShowcase />
+      <ProgramsPreview />
       <Atmosphere />
       <Advantages />
       <ReviewsPreview />

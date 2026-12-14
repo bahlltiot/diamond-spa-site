@@ -44,9 +44,6 @@ export function AboutPage() {
 
       <section className="section">
         <div className="container service-layout">
-          <aside className="service-aside">
-            <Figure src={IMAGES.atmosphereTall} alt="Атмосфера спокойствия в DIAMOND" ratio="portrait" />
-          </aside>
           <div className="service-content">
             <SectionHeading eyebrow="Философия" title={<>Для кого создан <em>DIAMOND</em></>} compact />
             <div className="service-content__text" data-reveal>
@@ -70,6 +67,9 @@ export function AboutPage() {
               </div>
             </div>
           </div>
+          <aside className="service-aside">
+            <Figure src={IMAGES.atmosphereTall} alt="Атмосфера спокойствия в DIAMOND" ratio="portrait" />
+          </aside>
         </div>
       </section>
 

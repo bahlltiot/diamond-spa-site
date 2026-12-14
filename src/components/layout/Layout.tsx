@@ -15,11 +15,11 @@ export function Layout() {
   return (
     <BookingProvider>
       <a className="skip-link" href="#content">Перейти к содержанию</a>
-      <ScrollToTop />
       <Header />
       <main id="content" key={location.pathname} className={isHome ? 'page page--home' : 'page'}>
         <Outlet />
       </main>
+      <ScrollToTop />
       <Footer />
     </BookingProvider>
   );

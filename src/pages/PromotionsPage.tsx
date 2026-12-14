@@ -44,8 +44,8 @@ export function PromotionsPage() {
           <div className="promo-grid">
             {promotions.map((promo) => (
               <article key={promo.title} className="promo-card" data-reveal>
-                <p className="promo-card__label">{promo.label}</p>
                 <h3 className="promo-card__title">{promo.title}</h3>
+                <p className="promo-card__label">{promo.label}</p>
                 <p className="promo-card__text">{promo.text}</p>
                 {promo.terms && <p className="promo-card__terms">{promo.terms}</p>}
               </article>

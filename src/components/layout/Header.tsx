@@ -112,13 +112,14 @@ export function Header() {
                 type="button"
                 className={`nav-link nav-link--trigger${isServices ? ' is-active' : ''}`}
                 aria-expanded={servicesOpen}
-                aria-haspopup="true"
+                aria-haspopup="menu"
+                aria-controls="nav-services-menu"
                 onClick={() => setServicesOpen((value) => !value)}
               >
                 Услуги
                 <ChevronDown size={14} className={`nav-caret${servicesOpen ? ' is-open' : ''}`} aria-hidden="true" />
               </button>
-              <div className={`nav-dropdown__menu${servicesOpen ? ' is-open' : ''}`} role="menu">
+              <div id="nav-services-menu" className={`nav-dropdown__menu${servicesOpen ? ' is-open' : ''}`}>
                 <div className="nav-dropdown__inner">
                   <p className="nav-dropdown__label">Направления</p>
                   <div className="nav-dropdown__list">
@@ -126,7 +127,6 @@ export function Header() {
                       <NavLink
                         key={item.to}
                         to={item.to}
-                        role="menuitem"
                         className={({ isActive }) => `nav-dropdown__link${isActive ? ' is-active' : ''}`}
                         onClick={() => setServicesOpen(false)}
                       >
@@ -153,10 +153,10 @@ export function Header() {
           </nav>
 
           <div className="header-actions">
-            <a className="header-phone" href={SITE.phoneHref}>{SITE.phoneFull}</a>
             <button className="button button--solid header-cta" onClick={() => openBooking()}>
               Записаться
             </button>
+            <a className="header-phone" href={SITE.phoneHref}>{SITE.phoneFull}</a>
             <button
               className={`menu-toggle${open ? ' is-open' : ''}`}
               aria-label={open ? 'Закрыть меню' : 'Открыть меню'}
@@ -164,8 +164,8 @@ export function Header() {
               aria-controls="mobile-menu"
               onClick={() => setOpen((value) => !value)}
             >
-              <span />
-              <span />
+              <span aria-hidden="true" />
+              <span aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -185,7 +185,8 @@ export function Header() {
           <div className="mobile-menu__contact">
             <a className="mobile-menu__phone" href={SITE.phoneHref}>{SITE.phoneFull}</a>
             <p>{SITE.address}</p>
-            <p>Термальный комплекс: {SITE.hoursThermal}<br />Запись к специалистам: {SITE.hoursSpecialists}</p>
+            <p>Термальный комплекс: {SITE.hoursThermal}</p>
+            <p>Запись к специалистам: {SITE.hoursSpecialists}</p>
             <button className="button button--solid" onClick={() => { setOpen(false); openBooking(); }}>
               Записаться на визит
             </button>

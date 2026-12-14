@@ -32,13 +32,6 @@ export function AboutPreview() {
   return (
     <section className="section intro" id="about">
       <div className="container intro__grid">
-        <div className="intro__media">
-          <Figure src={IMAGES.about} alt="Тёплый интерьер зоны отдыха SPA-центра" ratio="portrait" />
-          <div className="intro__inset" data-reveal>
-            <Figure src={IMAGES.atmosphereTall} alt="Атмосфера спокойствия и уюта в DIAMOND" ratio="portrait" />
-          </div>
-        </div>
-
         <div className="intro__content">
           <SectionHeading
             eyebrow="О центре"
@@ -72,6 +65,12 @@ export function AboutPreview() {
               <span>Запись</span>
               <strong><a href={SITE.phoneHref}>{SITE.phoneFull}</a></strong>
             </div>
+          </div>
+        </div>
+        <div className="intro__media">
+          <Figure src={IMAGES.about} alt="Тёплый интерьер зоны отдыха SPA-центра" ratio="portrait" />
+          <div className="intro__inset" data-reveal>
+            <Figure src={IMAGES.atmosphereTall} alt="Атмосфера спокойствия и уюта в DIAMOND" ratio="portrait" />
           </div>
         </div>
       </div>
@@ -161,9 +160,6 @@ export function ThermalShowcase() {
   return (
     <section className="thermal">
       <div className="thermal__grid">
-        <div className="thermal__media" data-image-reveal>
-          <img src={IMAGES.thermal} alt="Термальный SPA-комплекс DIAMOND" loading="eager" decoding="async" />
-        </div>
         <div className="thermal__content">
           <SectionHeading
             eyebrow="Термальный комплекс"
@@ -187,6 +183,9 @@ export function ThermalShowcase() {
             <Button to="/services/thermal" variant="solid">Подробнее о комплексе</Button>
             <Button booking={{ direction: 'thermal' }} variant="light">Записаться</Button>
           </div>
+        </div>
+        <div className="thermal__media" data-image-reveal>
+          <img src={IMAGES.thermal} alt="Термальный SPA-комплекс DIAMOND" loading="eager" decoding="async" />
         </div>
       </div>
     </section>
@@ -289,13 +288,6 @@ export function CertificatesPreview() {
   return (
     <section className="certificates section">
       <div className="container certificates__grid">
-        <div className="certificates__visual">
-          <Figure src={IMAGES.certificate} alt="Подарочный сертификат SPA-центра DIAMOND" ratio="portrait" />
-          <div className="certificates__price" data-reveal>
-            <span>Номинал от</span>
-            <strong>1 000 ₽</strong>
-          </div>
-        </div>
         <div className="certificates__content">
           <SectionHeading
             eyebrow="Подарочные сертификаты"
@@ -314,6 +306,13 @@ export function CertificatesPreview() {
           </ul>
           <div data-reveal>
             <Button to="/services/certificates" variant="light">Выбрать сертификат</Button>
+          </div>
+        </div>
+        <div className="certificates__visual">
+          <Figure src={IMAGES.certificate} alt="Подарочный сертификат SPA-центра DIAMOND" ratio="portrait" />
+          <div className="certificates__price" data-reveal>
+            <span>Номинал от</span>
+            <strong>1 000 ₽</strong>
           </div>
         </div>
       </div>

@@ -111,12 +111,12 @@ export function AdminPage() {
     <section className="section" style={{ paddingTop: 140 }}>
       <div className="container">
         <div className="admin-head">
+          <button className="button button--ghost" onClick={() => { logout(); setAuth(null); }}>Выйти</button>
           <div>
             <p className="eyebrow">{isAdminRole ? 'Администратор' : 'Менеджер'}</p>
             <h1 className="page-hero__title" style={{ marginTop: 18, fontSize: 'clamp(2.2rem,5vw,4rem)' }}>Панель управления</h1>
             <p className="booking-hint" style={{ marginTop: 14 }}>Вы вошли как {auth.name} ({auth.login}).</p>
           </div>
-          <button className="button button--ghost" onClick={() => { logout(); setAuth(null); }}>Выйти</button>
         </div>
 
         <div className="admin-tabs">

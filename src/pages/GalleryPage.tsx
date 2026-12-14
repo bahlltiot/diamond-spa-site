@@ -44,8 +44,8 @@ export function GalleryPage() {
                   <img src={item.src} alt={item.alt || item.category || 'Фото DIAMOND'} loading="eager" decoding="async" />
                 </div>
                 <figcaption className="gallery-card__meta">
-                  <span className="gallery-card__name">{item.category || 'Фото'}</span>
                   <span className="gallery-card__tag">DIAMOND</span>
+                  <span className="gallery-card__name">{item.category || 'Фото'}</span>
                 </figcaption>
               </figure>
             ))}

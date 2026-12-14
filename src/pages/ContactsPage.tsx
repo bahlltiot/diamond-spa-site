@@ -57,13 +57,13 @@ export function ContactsPage() {
               </p>
             </div>
             <div className="contact-panel__block" data-reveal>
+              <span>Почта</span>
+              <a href={`mailto:${site.email}`}>{site.email}</a>
+            </div>
+            <div className="contact-panel__block" data-reveal>
               <span>Время работы</span>
               <p>Отдых в термальном SPA-комплексе: {site.hoursThermal}</p>
               <p style={{ marginTop: 6 }}>Запись к специалистам: {site.hoursSpecialists}</p>
-            </div>
-            <div className="contact-panel__block" data-reveal>
-              <span>Почта</span>
-              <a href={`mailto:${site.email}`}>{site.email}</a>
             </div>
             <div className="contact-socials" data-reveal>
               <Button href={site.vk} variant="ghost">ВКонтакте</Button>

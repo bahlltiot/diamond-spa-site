@@ -44,12 +44,12 @@ export function Hero() {
 
         <div className="hero__meta">
           <div className="hero__meta-item">
-            <span className="hero__meta-label">Адрес</span>
-            <strong>10 лет Октября, 33</strong>
-          </div>
-          <div className="hero__meta-item">
             <span className="hero__meta-label">Термальный комплекс</span>
             <strong>09:00 – 21:30</strong>
+          </div>
+          <div className="hero__meta-item">
+            <span className="hero__meta-label">Адрес</span>
+            <strong>10 лет Октября, 33</strong>
           </div>
         </div>
       </div>
