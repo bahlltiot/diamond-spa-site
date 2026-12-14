@@ -41,10 +41,14 @@ function normalizeDbUrl(url) {
     if (!u.includes('pgbouncer=')) u += (u.includes('?') ? '&' : '?') + 'pgbouncer=true';
   }
   // direct host -> pooler (project ref is embedded in username or host)
-  const m = u.match(/postgresql:\/\/([^:]+):([^@]+)@db\.([a-z0-9]+)\.supabase\.co:5432\/([a-zA-Z0-9_?-]+)/);
+  const m = u.match(/postgres(?:ql)?:\/\/([^:]+):([^@]+)@db\.([a-z0-9]+)\.supabase\.co:5432\/([^?\s]+)/);
   if (m) {
-    const [, user, pass, ref, dbname] = m;
-    u = postgresql://postgres.:@aws-0-eu-west-1.pooler.supabase.com:6543/?pgbouncer=true;
+    const [, _user, pass, ref, dbname] = m;
+    u = postgresql://postgres.:@aws-1-eu-west-1.pooler.supabase.com:6543/?pgbouncer=true;
+  }
+  // if someone pasted with brackets around password placeholder, fail clearly
+  if (u.includes('[YOUR-PASSWORD]') || u.includes('[YOUR-DATABASE-PASSWORD]')) {
+    throw new Error('DATABASE_URL содержит плейсхолдер пароля. Вставьте реальный пароль БД.');
   }
   return u;
 }
