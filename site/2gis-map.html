@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DIAMOND SPA — 2ГИС</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #f3efe9; }
+    #container { width: 100%; height: 100%; }
+    .fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: Arial, sans-serif; color: #5e5954; padding: 24px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div id="container"></div>
+  <a class="dg-widget-link" href="https://2gis.ru/omsk/search/%D0%9E%D0%BC%D1%81%D0%BA%2C%2010%20%D0%BB%D0%B5%D1%82%20%D0%9E%D0%BA%D1%82%D1%8F%D0%B1%D1%80%D1%8F%2C%2033">Посмотреть на карте 2ГИС</a>
+  <script charset="utf-8" src="https://widgets.2gis.com/js/DGWidgetLoader.js"></script>
+  <script charset="utf-8">
+    (function () {
+      var link = document.querySelector('.dg-widget-link');
+      if (link) link.style.display = 'none';
+      try {
+        new DGWidgetLoader({
+          width: '100%',
+          height: '100%',
+          borderColor: 'transparent',
+          pos: { lat: 54.984623, lon: 73.388348, zoom: 16 },
+          opt: { city: 'omsk' },
+          org: [{ id: '282004257989541' }]
+        });
+      } catch (e) {
+        var c = document.getElementById('container');
+        c.innerHTML = '<div class="fallback">Откройте расположение в 2ГИС по ссылке ниже.</div>';
+        if (link) link.style.display = 'inline';
+      }
+    })();
+  </script>
+</body>
+</html>
