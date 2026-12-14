@@ -1,0 +1,12 @@
+{
+  "name": "diamond-spa-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node index.mjs",
+    "dev": "node --watch index.mjs"
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
+  }
+}

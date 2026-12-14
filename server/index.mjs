@@ -1,14 +1,14 @@
 import http from 'node:http';
 import crypto from 'node:crypto';
-import { createBooking, listBookings, updateBookingStatus, deleteBooking } from './db.mjs';
+import { initDb, createBooking, listBookings, updateBookingStatus, deleteBooking } from './db.mjs';
 
 const PORT = Number(process.env.PORT || 8787);
 const ADMIN_LOGIN = process.env.ADMIN_LOGIN || 'admin';
-const ADMIN_PASSWORD_HASH = process.env.ADMIN_PASSWORD_HASH || '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9'; // admin123 default
+const ADMIN_PASSWORD_HASH = process.env.ADMIN_PASSWORD_HASH || '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9'; // default admin123
 const CORS_ORIGIN = process.env.CORS_ORIGIN || '*';
 
-const tokens = new Map(); // token -> {role,name,login,exp}
-const hits = new Map(); // ip -> {count,reset}
+const tokens = new Map();
+const hits = new Map();
 
 function sha256(value) {
   return crypto.createHash('sha256').update(String(value)).digest('hex');
@@ -69,20 +69,20 @@ function isValidDate(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || ''))) return false;
   const d = new Date(`${value}T00:00:00`);
   if (Number.isNaN(d.getTime())) return false;
-  const today = new Date().toISOString().slice(0,10);
-  const max = new Date(); max.setFullYear(max.getFullYear()+1);
-  const maxStr = max.toISOString().slice(0,10);
+  const today = new Date().toISOString().slice(0, 10);
+  const max = new Date(); max.setFullYear(max.getFullYear() + 1);
+  const maxStr = max.toISOString().slice(0, 10);
   return value >= today && value <= maxStr;
 }
 function isValidTime(value) { return /^\d{2}:\d{2}$/.test(String(value || '')); }
+
+await initDb();
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
   const ip = req.headers['x-forwarded-for']?.toString().split(',')[0].trim() || req.socket.remoteAddress || 'unknown';
 
-  if (req.method === 'OPTIONS') {
-    return json(res, 204, {});
-  }
+  if (req.method === 'OPTIONS') return json(res, 204, {});
 
   try {
     if (req.method === 'GET' && url.pathname === '/api/health') {
@@ -117,7 +117,7 @@ const server = http.createServer(async (req, res) => {
       if (!isValidDate(date)) return json(res, 400, { error: 'Некорректная дата.' });
       if (!isValidTime(time)) return json(res, 400, { error: 'Некорректное время.' });
       try {
-        const record = createBooking({ name, phone, date, time, specialist, direction, service, status: 'new' });
+        const record = await createBooking({ name, phone, date, time, specialist, direction, service, status: 'new' });
         return json(res, 201, record);
       } catch (err) {
         if (err && err.code === 'SLOT_TAKEN') return json(res, 409, { error: err.message });
@@ -130,20 +130,20 @@ const server = http.createServer(async (req, res) => {
 
     if (url.pathname === '/api/bookings' && req.method === 'GET') {
       if (!isAuthed) return json(res, 401, { error: 'Unauthorized' });
-      return json(res, 200, listBookings());
+      return json(res, 200, await listBookings());
     }
 
     const m = url.pathname.match(/^\/api\/bookings\/([^/]+)$/);
     if (m && req.method === 'PATCH') {
       if (!isAuthed) return json(res, 401, { error: 'Unauthorized' });
       const body = await readBody(req);
-      const ok = updateBookingStatus(m[1], String(body.status || ''));
+      const ok = await updateBookingStatus(m[1], String(body.status || ''));
       if (!ok) return json(res, 404, { error: 'Not found' });
       return json(res, 200, { ok: true });
     }
     if (m && req.method === 'DELETE') {
       if (!isAuthed) return json(res, 401, { error: 'Unauthorized' });
-      const ok = deleteBooking(m[1]);
+      const ok = await deleteBooking(m[1]);
       if (!ok) return json(res, 404, { error: 'Not found' });
       return json(res, 200, { ok: true });
     }
