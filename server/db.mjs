@@ -44,7 +44,7 @@ function normalizeDbUrl(url) {
   const m = u.match(/postgres(?:ql)?:\/\/([^:]+):([^@]+)@db\.([a-z0-9]+)\.supabase\.co:5432\/([^?\s]+)/);
   if (m) {
     const [, _user, pass, ref, dbname] = m;
-    u = postgresql://postgres.:@aws-1-eu-west-1.pooler.supabase.com:6543/?pgbouncer=true;
+    u = `postgresql://postgres.${ref}:${pass}@aws-1-eu-west-1.pooler.supabase.com:6543/${dbname}?pgbouncer=true`;
   }
   // if someone pasted with brackets around password placeholder, fail clearly
   if (u.includes('[YOUR-PASSWORD]') || u.includes('[YOUR-DATABASE-PASSWORD]')) {
