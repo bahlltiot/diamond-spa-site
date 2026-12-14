@@ -1,5 +1,6 @@
 const RAW = (import.meta.env.VITE_API_URL || '').trim();
-export const API_BASE = RAW.replace(/\/$/, '');
+const DEFAULT_API = 'https://diamond-spa-api.onrender.com';
+export const API_BASE = (RAW || (typeof window !== 'undefined' && window.location.hostname !== 'localhost' ? DEFAULT_API : '')).replace(/\/$/, '');
 export const hasApi = Boolean(API_BASE);
 
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
